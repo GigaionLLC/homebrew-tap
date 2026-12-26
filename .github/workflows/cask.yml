@@ -37,6 +37,9 @@ jobs:
           fi
       - name: Install, start and remove it
         if: steps.change.outputs.try == 'yes'
+        env:
+          # Only for the online part of the audit, against the anonymous limit.
+          HOMEBREW_GITHUB_API_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           brew update --quiet
