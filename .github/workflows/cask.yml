@@ -14,14 +14,14 @@ concurrency:
 jobs:
   cask:
     runs-on: macos-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     permissions:
       contents: write
     env:
       HOMEBREW_NO_ANALYTICS: 1
       HOMEBREW_NO_AUTO_UPDATE: 1
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Newest release
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         env:
@@ -57,9 +57,15 @@ jobs:
           test "$(defaults read /Applications/Airclone.app/Contents/Info CFBundleShortVersionString)" = "$version"
           codesign --verify --deep --strict /Applications/Airclone.app
           spctl --assess --type execute --verbose /Applications/Airclone.app
-          open -a Airclone
-          sleep 15
+          # The first time macOS asks whether to open a program from the internet, and nobody can answer here.
+          # Its own check above has already said yes, so the mark is taken off for the start.
+          xattr -dr com.apple.quarantine /Applications/Airclone.app
+          open -a Airclone & opener=$!
+          sleep 20
           pgrep -x Airclone
+          if kill -0 "$opener" 2>/dev/null; then echo "::error::Airclone did not finish starting"; kill "$opener"; exit 1; fi
+          pkill -x Airclone
+          sleep 3
           brew uninstall --cask gigaionllc/tap/airclone
           test ! -e /Applications/Airclone.app
       - name: Keep the new version
