@@ -1,0 +1,70 @@
+name: Cask
+# Every six hours: newest release of Airclone -> try it on a Mac -> put it in the cask.
+# On a push: only try what is there.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 */6 * * *"
+permissions:
+  contents: read
+concurrency:
+  group: cask-${{ github.ref }}
+jobs:
+  cask:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      HOMEBREW_NO_ANALYTICS: 1
+      HOMEBREW_NO_AUTO_UPDATE: 1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Newest release
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 tool/update_cask.py
+      - name: Anything to do?
+        id: change
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && git diff --quiet; then
+            echo "try=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "try=yes" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Install, start and remove it
+        if: steps.change.outputs.try == 'yes'
+        run: |
+          set -euo pipefail
+          brew update --quiet
+          tap="$(brew --repository)/Library/Taps/gigaionllc/homebrew-tap"
+          mkdir -p "$tap"
+          cp -R Casks "$tap/"
+          git -C "$tap" init -q
+          git -C "$tap" add -A
+          git -C "$tap" -c user.name=test -c user.email=test@example.invalid commit -qm test
+          brew trust --cask gigaionllc/tap/airclone || true
+          brew style --cask gigaionllc/tap/airclone
+          brew audit --cask --strict --online gigaionllc/tap/airclone
+          brew install --cask gigaionllc/tap/airclone
+          version="$(sed -n 's/^  version "\(.*\)"$/\1/p' Casks/airclone.rb)"
+          test "$(defaults read /Applications/Airclone.app/Contents/Info CFBundleShortVersionString)" = "$version"
+          codesign --verify --deep --strict /Applications/Airclone.app
+          spctl --assess --type execute --verbose /Applications/Airclone.app
+          open -a Airclone
+          sleep 15
+          pgrep -x Airclone
+          brew uninstall --cask gigaionllc/tap/airclone
+          test ! -e /Applications/Airclone.app
+      - name: Keep the new version
+        if: github.ref == 'refs/heads/main' && github.event_name != 'push' && github.event_name != 'pull_request'
+        run: |
+          git diff --quiet && exit 0
+          version="$(sed -n 's/^  version "\(.*\)"$/\1/p' Casks/airclone.rb)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "airclone $version"
+          git push
