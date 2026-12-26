@@ -1,24 +1,36 @@
-# Homebrew tap of Gigaion, LLC
+# Gigaion, LLC: Homebrew tap
 
-[Airclone](https://airclone.app) is a file manager for cloud storage, powered by rclone. To install it on a Mac with
-[Homebrew](https://brew.sh):
+Software by [Gigaion, LLC](https://github.com/GigaionLLC) that you can install with [Homebrew](https://brew.sh).
 
-```
-brew install --cask gigaionllc/tap/airclone
-```
+## Available software
+
+| Name | What it is | Works on | Install |
+| :--- | :--- | :--- | :--- |
+| [Airclone](https://airclone.app) | File manager for cloud storage, powered by rclone | macOS 12 or newer | `brew install --cask gigaionllc/tap/airclone` |
+
+## Install, update, remove
+
+Put the name from the list in place of `NAME`.
 
 | | |
 | :--- | :--- |
-| Update | `brew update`, then `brew upgrade --cask airclone` |
-| Remove | `brew uninstall --cask airclone` |
-| Remove, with Airclone's settings | `brew uninstall --zap --cask airclone` |
+| Install | `brew install --cask gigaionllc/tap/NAME` |
+| Update | `brew update`, then `brew upgrade --cask NAME` |
+| Remove | `brew uninstall --cask NAME` |
+| Remove, with its settings | `brew uninstall --zap --cask NAME` |
 
-Removing Airclone never touches your rclone config.
+## Where the files come from
 
-This is the same signed and notarized app as on the [Airclone releases page](https://github.com/GigaionLLC/Airclone/releases).
-Homebrew checks the download against the checksum in this list. New versions arrive here within a few hours, after they
-were installed and started once on a test Mac.
+This project holds only the recipes. The programs themselves come from the releases page of each project, and Homebrew
+checks every download against the checksum in the recipe. A new version is installed and started on a test Mac before it is
+offered here.
 
-If Airclone does not find rclone on your Mac, it offers to download it when you first open it.
+## Notes
 
-Questions and problems: [Airclone issues](https://github.com/GigaionLLC/Airclone/issues).
+**Airclone:** if it does not find rclone on your Mac, it offers to download it when you first open it. Removing Airclone never
+touches your rclone config.
+
+## Questions and problems
+
+Please report them in the project of the program:
+[Airclone](https://github.com/GigaionLLC/Airclone/issues)
