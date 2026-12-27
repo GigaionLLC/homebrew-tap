@@ -6,7 +6,7 @@ Software by [Gigaion, LLC](https://github.com/GigaionLLC) that you can install w
 
 | Name | What it is | Works on | Install |
 | :--- | :--- | :--- | :--- |
-| [Airclone](https://github.com/GigaionLLC/Airclone) | File manager for cloud storage, powered by rclone | macOS 12 or newer | `brew install --cask gigaionllc/tap/airclone` |
+| [Airclone](https://github.com/GigaionLLC/Airclone) | File manager for cloud storage, powered by rclone | macOS 13 or newer | `brew install --cask gigaionllc/tap/airclone` |
 
 Each name leads to the official project, with its guide, help and place for questions.
 
