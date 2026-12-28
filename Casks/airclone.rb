@@ -1,6 +1,6 @@
 cask "airclone" do
-  version "1.3.0"
-  sha256 "293c8ee0abeb47a5a13c1388517718e0d60e46e9c292569548674f08903858a9"
+  version "1.4.1"
+  sha256 "1e7078162f4e7ca28ede4d1ea399fd6f31f4f84ec06d462566f08a63f60369fb"
 
   url "https://github.com/GigaionLLC/Airclone/releases/download/v#{version}/airclone-macos.dmg"
   name "Airclone"
