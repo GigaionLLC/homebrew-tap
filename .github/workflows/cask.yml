@@ -55,6 +55,9 @@ jobs:
           brew install --cask gigaionllc/tap/airclone
           version="$(sed -n 's/^  version "\(.*\)"$/\1/p' Casks/airclone.rb)"
           test "$(defaults read /Applications/Airclone.app/Contents/Info CFBundleShortVersionString)" = "$version"
+          # The command line program, through the link Homebrew makes.
+          test -L "$(brew --prefix)/bin/airclone-cli"
+          "$(brew --prefix)/bin/airclone-cli" --help
           codesign --verify --deep --strict /Applications/Airclone.app
           spctl --assess --type execute --verbose /Applications/Airclone.app
           # The first time macOS asks whether to open a program from the internet, and nobody can answer here.
@@ -68,6 +71,7 @@ jobs:
           sleep 3
           brew uninstall --cask gigaionllc/tap/airclone
           test ! -e /Applications/Airclone.app
+          test ! -L "$(brew --prefix)/bin/airclone-cli"
       - name: Keep the new version
         if: github.ref == 'refs/heads/main' && github.event_name != 'push' && github.event_name != 'pull_request'
         run: |

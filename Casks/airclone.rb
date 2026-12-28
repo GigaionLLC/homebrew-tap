@@ -15,6 +15,7 @@ cask "airclone" do
   depends_on macos: :ventura
 
   app "Airclone.app"
+  binary "#{appdir}/Airclone.app/Contents/MacOS/airclone-cli"
 
   uninstall quit: "com.gigaionllc.airclone"
 
